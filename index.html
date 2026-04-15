@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fabian-node | System Terminal</title>
+    <meta name="description" content="Bare-metal Independent Validator.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #050505;
+            --bg-panel: #0d0d12;
+            --cyan: #00f0ff;
+            --magenta: #ff003c;
+            --neon-green: #39ff14;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --border-color: #1e1e28;
+            --grid-line: rgba(0, 240, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--cyan); }
+        
+        ::selection { background: var(--magenta); color: #fff; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.5;
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 30px 30px;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+        /* Header */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--cyan);
+        }
+        
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+
+        .brand {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.5rem; font-weight: 800;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+        }
+        
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+            text-transform: uppercase; transition: 0.2s;
+        }
+        .nav-links a:hover { color: var(--cyan); }
+
+        .status-badge {
+            font-size: 0.75rem; color: var(--neon-green);
+            display: flex; align-items: center; gap: 8px;
+            border: 1px solid var(--neon-green); padding: 4px 12px;
+            background: rgba(57, 255, 20, 0.05);
+        }
+        .pulse {
+            width: 8px; height: 8px; background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* Hero */
+        .hero { padding: 10rem 0 6rem; border-bottom: 1px dashed var(--border-color); }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800; margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+        .hero h1 span { color: var(--magenta); }
+        .hero p {
+            color: var(--text-muted); max-width: 600px; margin-bottom: 2.5rem;
+            font-size: 1rem;
+        }
+        .hero-data {
+            display: flex; gap: 2rem; margin-bottom: 3rem;
+            font-size: 0.85rem; color: var(--cyan);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px; font-weight: 600; text-decoration: none;
+            text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;
+            transition: all 0.3s ease; display: inline-block;
+        }
+        .btn-primary {
+            background: transparent; color: var(--cyan);
+            border: 1px solid var(--cyan);
+            box-shadow: inset 0 0 0 0 var(--cyan);
+        }
+        .btn-primary:hover {
+            box-shadow: inset 0 -50px 0 0 var(--cyan);
+            color: #000;
+        }
+
+        /* Sections */
+        section { padding: 6rem 0; }
+        .section-title {
+            font-size: 1.5rem; color: var(--magenta); text-transform: uppercase;
+            margin-bottom: 3rem; display: inline-block;
+            border-bottom: 2px solid var(--magenta); padding-bottom: 8px;
+        }
+
+        /* Overview Grid */
+        .metrics-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
+        }
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 2rem; position: relative;
+        }
+        .panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--cyan); opacity: 0.5; transition: 0.3s;
+        }
+        .panel:hover::before { opacity: 1; box-shadow: 0 0 15px var(--cyan); }
+        .panel h3 { font-size: 1.1rem; margin-bottom: 1rem; color: #fff; }
+        .panel p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* Networks List */
+        .env-wrapper {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;
+        }
+        .env-col {
+            background: rgba(13, 13, 18, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+        }
+        .env-header {
+            font-size: 1rem; color: var(--cyan); margin-bottom: 1.5rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;
+        }
+        
+        .chain-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.8rem 0; border-bottom: 1px dashed rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        .chain-item:last-child { border-bottom: none; }
+        .chain-name { display: flex; align-items: center; gap: 10px; color: #fff; }
+        .chain-status { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--cyan); padding: 3rem 0;
+            background: var(--bg-panel); margin-top: 4rem;
+        }
+        .social-links { display: flex; gap: 1.5rem; }
+        .social-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .social-links a:hover { color: var(--magenta); text-shadow: 0 0 8px var(--magenta); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero-data { flex-direction: column; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-wrapper">
+            <div class="brand">fabian-node</div>
+            <nav class="nav-links">
+                <a href="#sys-overview">[ Overview ]</a>
+                <a href="#networks">[ Networks ]</a>
+            </nav>
+            <div class="status-badge">
+                <div class="pulse"></div> SYS_ONLINE
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-data">
+                <span>UPTIME: 99.99%</span>
+                <span>INFRA: BARE_METAL</span>
+                <span>SLASHING: 0x00</span>
+            </div>
+            <h1>Decentralized.<br><span>Sovereign.</span></h1>
+            <p>Independent validator operations executing on dedicated hardware. Prioritizing protocol security, zero custodial risk, and absolute network resilience.</p>
+            <a href="#networks" class="btn btn-primary">Initialize Networks_</a>
+        </div>
+    </section>
+
+    <section id="sys-overview" style="background: rgba(0,0,0,0.3);">
+        <div class="container">
+            <h2 class="section-title">/sys/overview</h2>
+            <div class="metrics-grid">
+                <div class="panel">
+                    <h3>Self-Custodial Hardware</h3>
+                    <p>Executing exclusively on dedicated bare-metal servers. Bypassing cloud centralization to fortify network integrity.</p>
+                </div>
+                <div class="panel">
+                    <h3>Direct Operator Access</h3>
+                    <p>No support tickets. No automated handlers. Direct communication lines open for staking delegates and protocol engineers.</p>
+                </div>
+                <div class="panel">
+                    <h3>Genesis & Devnet Active</h3>
+                    <p>Stress-testing state transitions and runtime environments before they hit mainnet. Deep protocol engagement from day zero.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="networks">
+        <div class="container">
+            <h2 class="section-title">/var/networks</h2>
+            
+            <div class="env-wrapper">
+                
+                <div class="env-col">
+                    <div class="env-header">
+                        <span>[ MAINNET ]</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">03_ACTIVE</span>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Ethereum</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Cosmos Hub</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Celestia</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                </div>
+
+                <div class="env-col">
+                    <div class="env-header">
+                        <span>[ TESTNET ]</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">04_ACTIVE</span>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Berachain bArtio</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Babylon</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Plume Network</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Nillion</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                </div>
+
+                <div class="env-col">
+                    <div class="env-header">
+                        <span>[ DEVNET ]</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">03_ACTIVE</span>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Monad</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Initia</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                    <div class="chain-item">
+                        <div class="chain-name"><div class="pulse"></div> Movement</div>
+                        <div class="chain-status">SYNCED</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem;">
+            <div>
+                <div class="brand" style="font-size: 1.2rem;">fabian-node</div>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Independent Validator Operations.</p>
+            </div>
+            
+            <div class="social-links">
+                <a href="https://t.me/thegiga" target="_blank">TELEGRAM</a>
+                <a href="https://github.com/Arckester" target="_blank">GITHUB</a>
+                <a href="mailto:fabian9a91@gmail.com">EMAIL</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
